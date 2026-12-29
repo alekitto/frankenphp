@@ -1,4 +1,4 @@
-# syntax=docker/dockerfile:1.25
+# syntax=docker/dockerfile:1.29
 
 ARG BUILD_VERSION=8.5.13
 # renovate: datasource=github-releases depName=maxmind/libmaxminddb
@@ -75,12 +75,12 @@ ENV PATH=/opt/bitnami/php/bin:$PATH
 ENV LD_LIBRARY_PATH=/opt/bitnami/lib
 
 # renovate: datasource=github-releases depName=php/pie
-ARG PIE_VERSION=1.5.5
+ARG PIE_VERSION=1.5.9
 ADD --link https://github.com/php/pie/releases/download/${PIE_VERSION}/pie.phar /opt/bitnami/php/bin/pie
 RUN chmod 755 /opt/bitnami/php/bin/pie
 
 # renovate: datasource=github-releases depName=composer/composer
-ARG COMPOSER_VERSION=2.11.2
+ARG COMPOSER_VERSION=2.11.4
 RUN php -r "copy('https://getcomposer.org/installer', 'composer-setup.php');" && \
     php composer-setup.php --install-dir=/opt/bitnami/php/bin --version=$COMPOSER_VERSION && \
     ln -sv /opt/bitnami/php/bin/composer.phar /opt/bitnami/php/bin/composer
@@ -95,10 +95,10 @@ ARG APCU_VERSION=5.1.28
 # renovate: datasource=github-releases depName=Imagick/imagick
 ARG IMAGICK_VERSION=3.8.1
 # renovate: datasource=github-releases depName=mongodb/mongo-php-driver
-ARG MONGODB_VERSION=2.3.3
+ARG MONGODB_VERSION=2.5.11
 ARG XDEBUG_VERSION
 # renovate: datasource=github-releases depName=maxmind/MaxMind-DB-Reader-php extractVersion=^v(?<version>.*)$
-ARG MAXMIND_READER_VERSION=1.13.1
+ARG MAXMIND_READER_VERSION=1.15.0
 
 RUN --mount=type=secret,id=composer_auth,env=COMPOSER_AUTH \
     pie install apcu/apcu:$APCU_VERSION && \
