@@ -1,6 +1,6 @@
 # syntax=docker/dockerfile:1.29
 
-ARG BUILD_VERSION=8.5.13
+ARG BUILD_VERSION=8.5.14
 # renovate: datasource=github-releases depName=maxmind/libmaxminddb
 ARG LIBMAXMINDDB_VERSION=1.14.1
 # renovate: datasource=github-tags depName=xdebug/xdebug
@@ -91,7 +91,7 @@ COPY --link rootfs/ /
 # renovate: datasource=github-releases depName=php-memcached-dev/php-memcached
 ARG MEMCACHED_VERSION=3.4.0
 # renovate: datasource=github-releases depName=krakjoe/apcu extractVersion=^v(?<version>.*)$
-ARG APCU_VERSION=5.1.28
+ARG APCU_VERSION=5.2.0
 # renovate: datasource=github-releases depName=Imagick/imagick
 ARG IMAGICK_VERSION=3.8.1
 # renovate: datasource=github-releases depName=mongodb/mongo-php-driver
@@ -100,9 +100,10 @@ ARG XDEBUG_VERSION
 # renovate: datasource=github-releases depName=maxmind/MaxMind-DB-Reader-php extractVersion=^v(?<version>.*)$
 ARG MAXMIND_READER_VERSION=1.15.0
 
+# PHP 8.6 removed the XtOffsetOf alias still used by Imagick 3.8.1.
 RUN --mount=type=secret,id=composer_auth,env=COMPOSER_AUTH \
     pie install apcu/apcu:$APCU_VERSION && \
-    pie install imagick/imagick:$IMAGICK_VERSION
+    CPPFLAGS=-DXtOffsetOf=offsetof pie install imagick/imagick:$IMAGICK_VERSION
 
 RUN <<EOT
   set -eux
@@ -125,6 +126,11 @@ RUN <<EOT
   cd aws-elasticache-cluster-client-memcached-for-php
   sed -i 's@ext/standard/php_smart_string.h@Zend/zend_smart_string.h@' php_memcached_private.h
   sed -i 's/zend_exception_get_default()/zend_ce_exception/g' php_memcached.c
+  sed -i 's/XtOffsetOf(/offsetof(/g; s/zval_dtor(/zval_ptr_dtor_nogc(/g' php_memcached.c
+  # PHP 8.6 passes the session save path as a zend_string.
+  if [[ $BUILD_VERSION == 8.6.* ]]; then
+    sed -i 's/(save_path/(ZSTR_VAL(save_path)/g; s/, save_path);/, ZSTR_VAL(save_path));/' php_memcached_session.c
+  fi
   phpize
   mkdir BUILD
   cd BUILD

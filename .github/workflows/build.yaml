@@ -13,7 +13,12 @@ jobs:
       fail-fast: false
       matrix:
         php_version:
-          - version: 8.5.13 # renovate: datasource=github-tags depName=php/php-src extractVersion=^php-(?<version>\d+\.\d+.\d+)$
+          # Keep latest on PHP 8.5 while PHP 8.6 requires a pre-release of Xdebug.
+          - version: 8.6.1 # renovate: datasource=github-tags depName=php/php-src extractVersion=^php-(?<version>\d+\.\d+.\d+)$
+            latest: false
+            xdebug: 3.6.0alpha1 # renovate: datasource=github-tags depName=xdebug/xdebug
+            cache-scope: php-86
+          - version: 8.5.14 # renovate: datasource=github-tags depName=php/php-src extractVersion=^php-(?<version>\d+\.\d+.\d+)$
             latest: true
             xdebug: 3.5.0 # renovate: datasource=github-tags depName=xdebug/xdebug
             cache-scope: php-85
